@@ -4,6 +4,8 @@
 % colors
 % https://latexcolor.com % color list
 \definecolor{airforceblue}{rgb}{0.36, 0.54, 0.66}
+\definecolor{electricgreen}{rgb}{0.0, 1.0, 0.0}
+\definecolor{yellow-green}{rgb}{0.6, 0.8, 0.2}
 \definecolor{awesome}{rgb}{1.0, 0.13, 0.32}
 \definecolor{blush}{rgb}{0.87, 0.36, 0.51}
 \definecolor{my_cyan}{rgb}{0.0, 1.0, 1.0}
@@ -11,23 +13,13 @@
 \definecolor{cinnabar}{rgb}{0.89, 0.26, 0.2}
 
 \newcommand{\KHCH}[1]{
-    \ifx \cmt\comment{\color{RoyalPurple} [KH: #1]}\else{}\fi
+    \ifx \cmt\comment{\color{blush} [KH: #1]}\else{}\fi
 } % Kyunghwan's
 \newcommand{\MSRY}[1]{
-    \ifx \cmt\comment{\color{Peach} [MS: #1]}\else{}\fi
+    \ifx \cmt\comment{\color{yellow-green} [MS: #1]}\else{}\fi
 } % Myeongseok's 
-\newcommand{\SHJH}[1]{
-    \ifx \cmt\comment{\color{green} [SH: #1]}\else{}\fi
-} % Seunghun's
-\newcommand{\DHHO}[1]{
-    \ifx \cmt\comment{\color{magenta} [DH: #1]}\else{}\fi
-} % Donghwa's
-\newcommand{\JYKI}[1]{
-    \ifx \cmt\comment{\color{blush} [JY: #1]}\else{}\fi
-} % Jiyun's
 \newcommand{\NSER}[1]{
     \ifx \cmt\comment{\color{cinnabar} [NS: #1]}\else{}\fi
-    % \ifx \cmt\comment{\colorbox{airforceblue}{[NS: #1]}}\else{}\fi
 } % Naol's
 \newcommand{\SBHW}[1]{
     \ifx \cmt\comment{\color{darklavender} [SB: #1]}\else{}\fi
@@ -37,13 +29,14 @@
 \newcommand\eg{\textrm{e.g.,\ }}
 \newcommand\ie{\textrm{i.e.,\ }}
 
-\newcommand{\colorLine}[2]{[\tikz[baseline=(current bounding box.base)]{\draw[color=#1,
-#2,line width=2pt] (0,3pt) -- (1.5em,3pt);}]}
-
 \newcommand{\ctxt}[2]{{\color{#1}{#2}\color{black}}}
 \newcommand{\cred}[1]{{\ctxt{awesome}{#1}}}
 \newcommand{\cblue}[1]{{\ctxt{airforceblue}{#1}}}
 
+% colored line
+\newcommand{\colorLine}[2]{[\tikz[baseline=(current bounding box.base)]{\draw[color=#1,
+#2,line width=2pt] (0,3pt) -- (1.5em,3pt);}]}
+% colored surface
 \newcommand{\surfIcon}[2]{%
 [\tikz[baseline=(current bounding box.base)]{
     \shade[left color=#1!30, right color=#1!90, opacity=#2]
@@ -62,3 +55,17 @@
         (0,0.4em) -- (1.6em,0.65em);
 }]%
 }
+% line with a circular marker at the center
+% colored line passing through an unfilled circle
+\newcommand{\markerLine}[2]{%
+[\tikz[baseline=(current bounding box.base)]{
+    \draw[color=#1, #2, line width=1.2pt]
+        (0,3pt) -- (1.5em,3pt);
+
+    \draw[color=#1, line width=1pt]
+        (0.75em,3pt) circle[radius=2.3pt];
+}]%
+}
+
+% placeholder for citation
+\newcommand{\citeph}{\cred{[?]}} 
