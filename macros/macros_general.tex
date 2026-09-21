@@ -34,8 +34,14 @@
 \newcommand{\cblue}[1]{{\ctxt{airforceblue}{#1}}}
 
 % colored line
-\newcommand{\colorLine}[2]{[\tikz[baseline=(current bounding box.base)]{\draw[color=#1,
-#2,line width=2pt] (0,3pt) -- (1.5em,3pt);}]}
+% \newcommand{\colorLine}[2]{[\tikz[baseline=(current bounding box.base)]{\draw[color=#1,
+% #2,line width=2pt] (0,3pt) -- (1.5em,3pt);}]}
+\DeclareRobustCommand{\colorLine}[2]{%
+[\tikz[baseline=(current bounding box.base)]{
+    \draw[color=#1, #2, line width=1.2pt]
+        (0,3pt) -- (1.5em,3pt);
+}]%
+}
 % colored surface
 \newcommand{\surfIcon}[2]{%
 [\tikz[baseline=(current bounding box.base)]{
