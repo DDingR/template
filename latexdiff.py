@@ -25,6 +25,9 @@ VERSION HISTORY:
     - Windows compatibility.
 - Version 2.1
     - Add local file selection option.
+- Version 2.2
+    - Add Git/local comparison mode selection.
+    - Select both local files directly in local comparison mode.
 - Myeongseok Ryu
 - dding_98@kaist.ac.kr
 - 2025.04.14
@@ -147,11 +150,11 @@ def main():
     print(f"""  
 ╔═══════════════════════════════════════════════╗
 ║             LaTeXDiff Visualizer              ║
-║         Git-based LaTeX Difference Tool       ║
+║       Git/local LaTeX Difference Tool         ║
 ╠═══════════════════════════════════════════════╣
 ║ Developed by Myeongseok Ryu on April 14, 2025 ║
 ║ Contact: dding_98@kaist.ac.kr                 ║
-║ Version 2.1                                   ║
+║ Version 2.2                                   ║
 ╚═══════════════════════════════════════════════╝
 
 DESCRIPTION:
@@ -164,12 +167,28 @@ Let's begin! (You're running in {CURRENT_DIR})
 
     commit1 = ""
     commit2 = ""
+    tex_file_name = TEX_FILE_NAME
     save_tex = "diff_failed.tex"
 
     try:
-        tex_file_name = input(f"Enter the tex file name in Git repository (default: {TEX_FILE_NAME}): ").strip() or TEX_FILE_NAME
+        comparison_mode = input("""
+COMPARISON MODE:
+  - g: compare Git versions
+  - l: compare two local LaTeX files
 
-        print("""
+Select comparison mode (g/l, default: g): """).strip().lower() or "g"
+
+        if comparison_mode == "l":
+            local_file_1 = select_local_file("Select NEW LaTeX file")
+            local_file_2 = select_local_file("Select OLD LaTeX file")
+            commit1 = "LOCAL:" + local_file_1
+            commit2 = "LOCAL:" + local_file_2
+        elif comparison_mode == "g":
+            tex_file_name = input(
+                f"Enter the tex file name in Git repository (default: {TEX_FILE_NAME}): "
+            ).strip() or TEX_FILE_NAME
+
+            print("""
 OPTIONS:
   - r: current working tree, using the tex file path above
   - h: HEAD, latest commit
@@ -178,40 +197,43 @@ OPTIONS:
   - SHA: specific Git commit hash
 """)
 
-        commit1 = input("Enter the first source of new one (r/h/f/SHA): ").strip()
+            commit1 = input("Enter the first source of new one (r/h/f/SHA): ").strip()
 
-        if not commit1:
-            raise ValueError("Please enter the first source.")
-        elif commit1 == "p":
-            raise ValueError("option p is not available for the first source.")
-        elif commit1 == "h":
-            commit1 = "HEAD"
-        elif commit1 == "f":
-            local_file_1 = select_local_file("Select NEW LaTeX file")
-            commit1 = "LOCAL:" + local_file_1
-        elif commit1 == "r":
-            pass
+            if not commit1:
+                raise ValueError("Please enter the first source.")
+            elif commit1 == "p":
+                raise ValueError("option p is not available for the first source.")
+            elif commit1 == "h":
+                commit1 = "HEAD"
+            elif commit1 == "f":
+                local_file_1 = select_local_file("Select NEW LaTeX file")
+                commit1 = "LOCAL:" + local_file_1
+            elif commit1 != "r":
+                pass
+
+            commit2 = input("Enter the second source of old one (h/p/f/SHA): ").strip()
+
+            if not commit2:
+                raise ValueError("Please enter the second source.")
+            elif commit2 == "p":
+                if commit1.startswith("LOCAL:"):
+                    raise ValueError("option p is not available when the first source is a local file.")
+                base_commit = "HEAD" if commit1 == "r" else commit1
+                commit2 = subprocess.check_output(
+                    ["git", "rev-parse", f"{base_commit}^"]
+                ).decode().strip()
+            elif commit2 == "h":
+                commit2 = "HEAD"
+            elif commit2 == "f":
+                local_file_2 = select_local_file("Select OLD LaTeX file")
+                commit2 = "LOCAL:" + local_file_2
         else:
-            pass
+            raise ValueError("Invalid comparison mode. Please enter 'g' or 'l'.")
 
-        commit2 = input("Enter the second source of old one (h/p/f/SHA): ").strip()
-
-        if not commit2:
-            raise ValueError("Please enter the second source.")
-        elif commit2 == "p":
-            if commit1.startswith("LOCAL:"):
-                raise ValueError("option p is not available when the first source is a local file.")
-            base_commit = "HEAD" if commit1 == "r" else commit1
-            commit2 = subprocess.check_output(
-                ["git", "rev-parse", f"{base_commit}^"]
-            ).decode().strip()
-        elif commit2 == "h":
-            commit2 = "HEAD"
-        elif commit2 == "f":
-            local_file_2 = select_local_file("Select OLD LaTeX file")
-            commit2 = "LOCAL:" + local_file_2
+        if comparison_mode == "l":
+            file_description = "Local file paths"
         else:
-            pass
+            file_description = "Git LaTeX file path"
 
         print(f"""
 ╔═══════════════════════════════════════════════╗
@@ -220,7 +242,7 @@ OPTIONS:
 ║ You have selected:                            ║
 ║  - New source: {commit1}
 ║  - Old source: {commit2}
-║  - Git LaTeX file path: {tex_file_name}
+║  - {file_description}: {tex_file_name if comparison_mode == "g" else "selected above"}
 ╚═══════════════════════════════════════════════╝
 
 Please confirm the above information is correct and press Enter to continue or Ctrl+C to exit.
